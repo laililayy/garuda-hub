@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Login - Garuda Hub')
@@ -24,7 +23,7 @@
         </div>
     @endif
 
-    <form action="{{ route('login.process') }}" method="POST">
+    <form action="{{ route('login.process', [], false) }}" method="POST">
         @csrf
 
         <div style="margin: 18px 0;">
