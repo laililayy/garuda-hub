@@ -4,6 +4,24 @@
 
 @section('content')
 
+@php
+    $user = request()->user();
+
+    $isOwner = $user->role === 'admin' ||
+        (
+            $user->role === 'klien' &&
+            (int) $user->id === (int) $project->client_id
+        );
+
+    $deadline = $project->deadline
+        ? \Carbon\Carbon::parse($project->deadline)->format('d-m-Y')
+        : '-';
+
+    $createdAt = $project->created_at
+        ? \Carbon\Carbon::parse($project->created_at)->format('d-m-Y H:i')
+        : '-';
+@endphp
+
 <div class="page-header">
     <div>
         <h1>Detail Proyek</h1>
@@ -33,22 +51,26 @@
     <h2>{{ $project->title }}</h2>
 
     <div class="project-info">
-        <p><strong>Klien:</strong> {{ $project->client->name }}</p>
+        <p><strong>Klien:</strong> {{ $project->client->name ?? '-' }}</p>
         <p><strong>Kategori:</strong> {{ $project->category }}</p>
+
         <p><strong>Budget:</strong>
             Rp{{ number_format((float) $project->budget_min, 0, ',', '.') }}
             - Rp{{ number_format((float) $project->budget_max, 0, ',', '.') }}
         </p>
-        <p><strong>Deadline:</strong> {{ $project->deadline->format('d-m-Y') }}</p>
+
+        <p><strong>Deadline:</strong> {{ $deadline }}</p>
+
         <p><strong>Status:</strong>
             {{ $project->status === 'terbuka' ? 'Terbuka' : 'Ditutup' }}
         </p>
-        <p><strong>Dibuat pada:</strong> {{ $project->created_at->format('d-m-Y H:i') }}</p>
+
+        <p><strong>Dibuat pada:</strong> {{ $createdAt }}</p>
 
         @if ($project->completed_at)
             <p><strong>Status Pengerjaan:</strong> Selesai</p>
             <p><strong>Diselesaikan pada:</strong>
-                {{ $project->completed_at->format('d-m-Y H:i') }}
+                {{ \Carbon\Carbon::parse($project->completed_at)->format('d-m-Y H:i') }}
             </p>
         @endif
     </div>
@@ -58,11 +80,7 @@
     <h3>Deskripsi Proyek</h3>
     <p>{{ $project->description }}</p>
 
-    @if (
-        auth()->user()->role === 'admin' ||
-        (auth()->user()->role === 'klien' &&
-        (int) auth()->id() === (int) $project->client_id)
-    )
+    @if ($isOwner)
         <div class="actions">
             <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-secondary">
                 Edit Proyek
@@ -85,11 +103,7 @@
         $project->status === 'ditutup' &&
         !$project->completed_at &&
         $project->bids->contains('is_winner', true) &&
-        (
-            auth()->user()->role === 'admin' ||
-            (auth()->user()->role === 'klien' &&
-            (int) auth()->id() === (int) $project->client_id)
-        )
+        $isOwner
     )
         <hr>
 
@@ -111,7 +125,7 @@
 
 @forelse ($project->bids as $bid)
     <div class="project-card">
-        <p><strong>Developer:</strong> {{ $bid->developer->name }}</p>
+        <p><strong>Developer:</strong> {{ $bid->developer->name ?? '-' }}</p>
 
         <p><strong>Harga:</strong>
             Rp{{ number_format((float) $bid->price, 0, ',', '.') }}
@@ -126,11 +140,7 @@
 
         @if (
             $project->status === 'terbuka' &&
-            (
-                auth()->user()->role === 'admin' ||
-                (auth()->user()->role === 'klien' &&
-                (int) auth()->id() === (int) $project->client_id)
-            )
+            $isOwner
         )
             <form action="{{ route('bids.winner', [$project->id, $bid->id]) }}"
                   method="POST"
@@ -144,8 +154,8 @@
         @endif
 
         @if (
-            auth()->user()->role === 'developer' &&
-            (int) auth()->id() === (int) $bid->developer_id
+            $user->role === 'developer' &&
+            (int) $user->id === (int) $bid->developer_id
         )
             <hr>
 
@@ -195,7 +205,7 @@
     </div>
 @endforelse
 
-@if (auth()->user()->role === 'developer')
+@if ($user->role === 'developer')
     <hr>
 
     <h3>Ajukan Penawaran</h3>
@@ -231,68 +241,68 @@
     @endif
 @endif
 
-    {{-- Form Rating Developer --}}
-    @if (
-        $project->completed_at &&
-        !$project->rating &&
-        auth()->user()->role === 'klien' &&
-        (int) auth()->id() === (int) $project->client_id
-    )
-        <hr>
+{{-- Form Rating Developer --}}
+@if (
+    $project->completed_at &&
+    !$project->rating &&
+    $user->role === 'klien' &&
+    (int) $user->id === (int) $project->client_id
+)
+    <hr>
 
-        <h2>Beri Rating Developer</h2>
-        <p>Bagaimana hasil pekerjaan developer pada proyek ini?</p>
+    <h2>Beri Rating Developer</h2>
+    <p>Bagaimana hasil pekerjaan developer pada proyek ini?</p>
 
-        <form action="{{ route('ratings.store', $project->id) }}" method="POST">
-            @csrf
+    <form action="{{ route('ratings.store', $project->id) }}" method="POST">
+        @csrf
 
-            <div class="form-group">
-                <label for="score">Rating</label>
-                <select name="score" id="score" required>
-                    <option value="">Pilih rating</option>
-                    @for ($i = 1; $i <= 5; $i++)
-                        <option value="{{ $i }}" {{ old('score') == $i ? 'selected' : '' }}>
-                            {{ $i }} Bintang
-                        </option>
-                    @endfor
-                </select>
-                @error('score')
-                    <small>{{ $message }}</small>
-                @enderror
-            </div>
+        <div class="form-group">
+            <label for="score">Rating</label>
+            <select name="score" id="score" required>
+                <option value="">Pilih rating</option>
+                @for ($i = 1; $i <= 5; $i++)
+                    <option value="{{ $i }}" {{ old('score') == $i ? 'selected' : '' }}>
+                        {{ $i }} Bintang
+                    </option>
+                @endfor
+            </select>
+            @error('score')
+                <small>{{ $message }}</small>
+            @enderror
+        </div>
 
-            <div class="form-group">
-                <label for="review">Ulasan (Opsional)</label>
-                <textarea
-                    name="review"
-                    id="review"
-                    rows="4"
-                    placeholder="Tuliskan pengalamanmu bekerja sama dengan developer..."
-                >{{ old('review') }}</textarea>
-                @error('review')
-                    <small>{{ $message }}</small>
-                @enderror
-            </div>
+        <div class="form-group">
+            <label for="review">Ulasan (Opsional)</label>
+            <textarea
+                name="review"
+                id="review"
+                rows="4"
+                placeholder="Tuliskan pengalamanmu bekerja sama dengan developer..."
+            >{{ old('review') }}</textarea>
+            @error('review')
+                <small>{{ $message }}</small>
+            @enderror
+        </div>
 
-            <button type="submit" class="btn btn-primary">
-                Kirim Rating
-            </button>
-        </form>
+        <button type="submit" class="btn btn-primary">
+            Kirim Rating
+        </button>
+    </form>
+@endif
+
+{{-- Tampilan Rating yang Sudah Diberikan --}}
+@if ($project->rating)
+    <hr>
+
+    <h2>Rating Developer</h2>
+    <p>
+        Rating:
+        <strong>{{ $project->rating->score }}/5 Bintang</strong>
+    </p>
+
+    @if ($project->rating->review)
+        <p>Ulasan: {{ $project->rating->review }}</p>
     @endif
-
-    {{-- Tampilan Rating yang Sudah Diberikan --}}
-    @if ($project->rating)
-        <hr>
-
-        <h2>Rating Developer</h2>
-        <p>
-            Rating:
-            <strong>{{ $project->rating->score }}/5 Bintang</strong>
-        </p>
-
-        @if ($project->rating->review)
-            <p>Ulasan: {{ $project->rating->review }}</p>
-        @endif
-    @endif
+@endif
 
 @endsection

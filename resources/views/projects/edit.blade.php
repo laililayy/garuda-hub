@@ -4,6 +4,14 @@
 
 @section('content')
 
+@php
+    $user = request()->user();
+
+    $deadline = $project->deadline
+        ? \Carbon\Carbon::parse($project->deadline)->format('Y-m-d')
+        : '';
+@endphp
+
 <div class="page-header">
     <div>
         <h1>Edit Proyek</h1>
@@ -31,17 +39,19 @@
         @csrf
         @method('PUT')
 
-        <p>
-            <label>Klien</label><br>
-            <select name="client_id" required style="width: 100%; padding: 10px;">
-                @foreach ($clients as $client)
-                    <option value="{{ $client->id }}"
-                        {{ old('client_id', $project->client_id) == $client->id ? 'selected' : '' }}>
-                        {{ $client->name }}
-                    </option>
-                @endforeach
-            </select>
-        </p>
+        @if ($user->role === 'admin')
+            <p>
+                <label>Klien</label><br>
+                <select name="client_id" required style="width: 100%; padding: 10px;">
+                    @foreach ($clients as $client)
+                        <option value="{{ $client->id }}"
+                            {{ old('client_id', $project->client_id) == $client->id ? 'selected' : '' }}>
+                            {{ $client->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </p>
+        @endif
 
         <p>
             <label>Judul Proyek</label><br>
@@ -80,7 +90,7 @@
         <p>
             <label>Deadline</label><br>
             <input type="date" name="deadline"
-                value="{{ old('deadline', $project->deadline->format('Y-m-d')) }}"
+                value="{{ old('deadline', $deadline) }}"
                 required style="width: 100%; padding: 10px;">
         </p>
 

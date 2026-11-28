@@ -1,344 +1,183 @@
-
 @extends('layouts.app')
 
 @section('title', 'Daftar Proyek - Garuda Hub')
 
-@section('extra-style')
-    .projects-wrapper {
-        display: flex;
-        flex-direction: column;
-        gap: 22px;
-    }
-
-    .projects-summary {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-
-    .projects-count {
-        color: #64748b;
-        font-size: 13px;
-    }
-
-    .projects-count strong {
-        color: #1e293b;
-        font-size: 15px;
-    }
-
-    .project-search {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-
-    .project-search input {
-        flex: 1;
-        min-width: 220px;
-    }
-
-    .projects-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-    }
-
-    .project-item {
-        background: #fff;
-        border: 1px solid #e8edf4;
-        border-radius: 14px;
-        padding: 22px;
-        display: flex;
-        flex-direction: column;
-        gap: 17px;
-        transition: transform .2s ease, box-shadow .2s ease;
-    }
-
-    .project-item:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 25px rgba(15, 23, 42, .07);
-    }
-
-    .project-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
-    }
-
-    .project-category {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 7px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 11px;
-        font-weight: 700;
-        margin-bottom: 10px;
-    }
-
-    .project-title {
-        color: #172b4d;
-        font-size: 17px;
-        font-weight: 700;
-        margin: 0;
-    }
-
-    .project-description {
-        color: #64748b;
-        font-size: 13px;
-        line-height: 1.7;
-        margin: 0;
-    }
-
-    .project-client {
-        color: #64748b;
-        font-size: 12px;
-    }
-
-    .project-client strong {
-        color: #334155;
-    }
-
-    .project-info {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        padding: 15px 0;
-        border-top: 1px solid #eef2f7;
-        border-bottom: 1px solid #eef2f7;
-    }
-
-    .project-info small {
-        display: block;
-        color: #94a3b8;
-        font-size: 11px;
-        margin-bottom: 5px;
-    }
-
-    .project-info strong {
-        color: #334155;
-        font-size: 13px;
-    }
-
-    .project-bottom {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-top: auto;
-    }
-
-    .project-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 10px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    .project-status.terbuka {
-        color: #15803d;
-        background: #dcfce7;
-    }
-
-    .project-status.ditutup {
-        color: #b45309;
-        background: #fef3c7;
-    }
-
-    .project-status.selesai {
-        color: #2563eb;
-        background: #dbeafe;
-    }
-
-    .project-detail-btn {
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 700;
-        color: #2563eb;
-        padding: 9px 13px;
-        border-radius: 8px;
-        background: #eff6ff;
-        transition: .2s;
-    }
-
-    .project-detail-btn:hover {
-        background: #dbeafe;
-    }
-
-    .project-empty {
-        grid-column: 1 / -1;
-        text-align: center;
-        padding: 55px 20px;
-        background: #fff;
-        border: 1px dashed #cbd5e1;
-        border-radius: 14px;
-    }
-
-    .project-empty h3 {
-        color: #334155;
-        margin-bottom: 7px;
-    }
-
-    .project-empty p {
-        color: #94a3b8;
-        font-size: 13px;
-    }
-
-    @media (max-width: 760px) {
-        .projects-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .project-search {
-            width: 100%;
-        }
-
-        .project-search input {
-            min-width: 100%;
-        }
-    }
-@endsection
-
 @section('content')
-<div class="page-header">
+@php
+    $currentUser = request()->user();
+@endphp
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
     <div>
-        <h1>Daftar Proyek</h1>
-        <p>Temukan proyek dan peluang kolaborasi di Garuda Hub.</p>
+        <h1 style="margin: 0 0 8px;">Daftar Proyek</h1>
+        <p style="margin: 0; color: #64748b;">
+            Temukan proyek dan peluang kolaborasi di Garuda Hub.
+        </p>
     </div>
 
-    @if (in_array(auth()->user()->role, ['klien', 'admin']))
+    @if($currentUser && in_array($currentUser->role, ['klien', 'admin']))
         <a href="{{ route('projects.create') }}" class="btn btn-primary">
             + Tambah Proyek
         </a>
     @endif
 </div>
 
-@if (session('success'))
+@if(session('success'))
     <div class="alert alert-success">
         {{ session('success') }}
     </div>
 @endif
 
-@if ($errors->any())
-    <div class="alert alert-danger">
-        @foreach ($errors->all() as $error)
-            <p>{{ $error }}</p>
-        @endforeach
-    </div>
-@endif
+<div class="project-card" style="margin-bottom: 20px;">
+    <form action="{{ route('projects.index') }}" method="GET"
+          style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input
+            type="text"
+            name="search"
+            value="{{ $search ?? request('search') }}"
+            placeholder="Cari berdasarkan nama atau kategori proyek..."
+            style="flex: 1; min-width: 220px; padding: 11px 14px; border: 1px solid #dbe2ea; border-radius: 8px;"
+        >
 
-<div class="projects-wrapper">
-    <div class="card">
-        <form method="GET" action="{{ route('projects.index') }}" class="project-search">
-            <input
-                type="text"
-                name="search"
-                placeholder="Cari judul, kategori, atau deskripsi proyek..."
-                value="{{ $search }}"
-            >
+        <button type="submit" class="btn btn-primary">Cari</button>
+        <a href="{{ route('projects.index') }}" class="btn btn-secondary">Reset</a>
+    </form>
+</div>
 
-            <button type="submit" class="btn btn-primary">
-                Cari Proyek
-            </button>
-
-            <a href="{{ route('projects.index') }}" class="btn btn-secondary">
-                Reset
-            </a>
-        </form>
+<div class="project-card" style="padding: 0; overflow: hidden;">
+    <div style="padding: 20px 22px; border-bottom: 1px solid #e2e8f0;">
+        <h3 style="margin: 0 0 5px;">Data Proyek</h3>
+        <p style="margin: 0; color: #64748b; font-size: 14px;">
+            Menampilkan {{ $projects->count() }} dari {{ $projects->total() }} proyek
+        </p>
     </div>
 
-    <div class="projects-summary">
-        <div class="projects-count">
-            Menampilkan <strong>{{ $projects->count() }}</strong>
-            dari <strong>{{ $projects->total() }}</strong> proyek
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; min-width: 850px;">
+            <thead>
+                <tr style="background: #f8fafc; text-align: left;">
+                    <th style="padding: 14px 18px;">No.</th>
+                    <th style="padding: 14px 18px;">Nama Proyek</th>
+                    <th style="padding: 14px 18px;">Kategori</th>
+                    <th style="padding: 14px 18px;">Klien</th>
+                    <th style="padding: 14px 18px;">Anggaran</th>
+                    <th style="padding: 14px 18px;">Deadline</th>
+                    <th style="padding: 14px 18px;">Status</th>
+                    <th style="padding: 14px 18px;">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($projects as $index => $project)
+                    <tr style="border-top: 1px solid #e2e8f0;">
+                        <td style="padding: 15px 18px;">
+                            {{ $projects->firstItem() + $index }}
+                        </td>
+
+                        <td style="padding: 15px 18px; min-width: 190px;">
+                            <strong>{{ $project->title }}</strong>
+                            <div style="font-size: 12px; color: #64748b; margin-top: 5px;">
+                                Proyek #{{ $project->id }}
+                            </div>
+                        </td>
+
+                        <td style="padding: 15px 18px;">
+                            {{ $project->category ?? '-' }}
+                        </td>
+
+                        <td style="padding: 15px 18px;">
+                            {{ $project->client->name ?? '-' }}
+                        </td>
+
+                        <td style="padding: 15px 18px; white-space: nowrap;">
+                            Rp{{ number_format((float) $project->budget_min, 0, ',', '.') }}
+                            <br>
+                            <span style="color: #64748b;">s.d.</span>
+                            Rp{{ number_format((float) $project->budget_max, 0, ',', '.') }}
+                        </td>
+
+                        <td style="padding: 15px 18px; white-space: nowrap;">
+                            {{ $project->deadline
+                                ? \Carbon\Carbon::parse($project->deadline)->format('d M Y')
+                                : '-' }}
+                        </td>
+
+                        <td style="padding: 15px 18px;">
+                            @php
+                                $status = $project->status ?? 'tidak diketahui';
+
+                                $statusColor = match($status) {
+                                    'terbuka' => ['#dcfce7', '#166534'],
+                                    'dikerjakan' => ['#dbeafe', '#1d4ed8'],
+                                    'selesai' => ['#f1f5f9', '#475569'],
+                                    default => ['#fef3c7', '#92400e'],
+                                };
+                            @endphp
+
+                            <span style="
+                                display: inline-block;
+                                padding: 5px 10px;
+                                border-radius: 20px;
+                                background: {{ $statusColor[0] }};
+                                color: {{ $statusColor[1] }};
+                                font-size: 12px;
+                                font-weight: 600;
+                                white-space: nowrap;
+                            ">
+                                {{ ucfirst($status) }}
+                            </span>
+                        </td>
+
+                        <td style="padding: 15px 18px; white-space: nowrap;">
+                            <a href="{{ route('projects.show', $project->id) }}"
+                               style="color: #2563eb; text-decoration: none; font-weight: 600;">
+                                Detail
+                            </a>
+
+                            @if($currentUser && (
+                                $currentUser->role === 'admin' ||
+                                ($currentUser->role === 'klien' && $currentUser->id == $project->client_id)
+                            ))
+                                <span style="color: #cbd5e1;">|</span>
+
+                                <a href="{{ route('projects.edit', $project->id) }}"
+                                   style="color: #d97706; text-decoration: none; font-weight: 600;">
+                                    Edit
+                                </a>
+
+                                <form action="{{ route('projects.destroy', $project->id) }}"
+                                      method="POST"
+                                      style="display: inline;"
+                                      onsubmit="return confirm('Yakin ingin menghapus proyek ini?')">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                            style="border: none; background: none; color: #dc2626; cursor: pointer; font-weight: 600; padding: 0;">
+                                        Hapus
+                                    </button>
+                                </form>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="8" style="padding: 35px; text-align: center; color: #64748b;">
+                            <strong>Belum ada proyek.</strong>
+                            <p style="margin: 6px 0 0;">
+                                Coba ubah kata kunci pencarian atau tambahkan proyek baru.
+                            </p>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if($projects->hasPages())
+        <div style="padding: 18px 22px; border-top: 1px solid #e2e8f0;">
+            {{ $projects->links() }}
         </div>
-    </div>
-
-    <div class="projects-grid">
-        @forelse ($projects as $project)
-            @php
-                $statusClass = $project->completed_at
-                    ? 'selesai'
-                    : ($project->status === 'terbuka' ? 'terbuka' : 'ditutup');
-
-                $statusLabel = $project->completed_at
-                    ? 'Selesai'
-                    : ucfirst($project->status);
-            @endphp
-
-            <div class="project-item">
-                <div class="project-top">
-                    <div>
-                        <span class="project-category">
-                            {{ $project->category }}
-                        </span>
-
-                        <h3 class="project-title">
-                            {{ $project->title }}
-                        </h3>
-                    </div>
-
-                    <span class="project-status {{ $statusClass }}">
-                        {{ $statusLabel }}
-                    </span>
-                </div>
-
-                <p class="project-description">
-                    {{ \Illuminate\Support\Str::limit($project->description, 115) }}
-                </p>
-
-                <div class="project-client">
-                    Dipublikasikan oleh
-                    <strong>{{ $project->client->name ?? '-' }}</strong>
-                </div>
-
-                <div class="project-info">
-                    <div>
-                        <small>Rentang Anggaran</small>
-                        <strong>
-                            Rp{{ number_format($project->budget_min, 0, ',', '.') }}
-                            - Rp{{ number_format($project->budget_max, 0, ',', '.') }}
-                        </strong>
-                    </div>
-
-                    <div>
-                        <small>Deadline</small>
-                        <strong>{{ $project->deadline->format('d M Y') }}</strong>
-                    </div>
-                </div>
-
-                <div class="project-bottom">
-                    <span class="projects-count">
-                        Proyek #{{ $project->id }}
-                    </span>
-
-                    <a
-                        href="{{ route('projects.show', $project->id) }}"
-                        class="project-detail-btn"
-                    >
-                        Lihat Detail →
-                    </a>
-                </div>
-            </div>
-        @empty
-            <div class="project-empty">
-                <h3>Belum Ada Proyek</h3>
-                <p>
-                    Tidak ditemukan proyek yang sesuai dengan pencarianmu.
-                </p>
-            </div>
-        @endforelse
-    </div>
-
-    <div class="pagination">
-        {{ $projects->links() }}
-    </div>
+    @endif
 </div>
 @endsection

@@ -30,18 +30,20 @@
     <form action="{{ route('projects.store') }}" method="POST">
         @csrf
 
-        <p>
-            <label>Klien</label><br>
-            <select name="client_id" required style="width: 100%; padding: 10px;">
-                <option value="">Pilih Klien</option>
-                @foreach ($clients as $client)
-                    <option value="{{ $client->id }}"
-                        {{ old('client_id') == $client->id ? 'selected' : '' }}>
-                        {{ $client->name }}
-                    </option>
-                @endforeach
-            </select>
-        </p>
+        @if (request()->user()->role === 'admin')
+            <p>
+                <label>Klien</label><br>
+                <select name="client_id" required style="width: 100%; padding: 10px;">
+                    <option value="">Pilih Klien</option>
+                    @foreach ($clients as $client)
+                        <option value="{{ $client->id }}"
+                            {{ old('client_id') == $client->id ? 'selected' : '' }}>
+                            {{ $client->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </p>
+        @endif
 
         <p>
             <label>Judul Proyek</label><br>

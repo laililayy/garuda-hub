@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\DemoAuthMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,11 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Alias middleware role
         $middleware->alias([
-            'role' => RoleMiddleware::class,
-        ]);
-
+        'role' => RoleMiddleware::class,
+        'demo.auth' => DemoAuthMiddleware::class,
+    ]); 
         // Security headers
         $middleware->append(SecurityHeaders::class);
     })

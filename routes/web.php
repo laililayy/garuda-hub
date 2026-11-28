@@ -24,16 +24,16 @@ Route::middleware('guest')->group(function () {
 
 // Logout
 Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
+    ->middleware('demo.auth')
     ->name('logout');
 
 // Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware('auth')
+    ->middleware('demo.auth')
     ->name('dashboard');
 
 // Fitur proyek untuk semua pengguna login
-Route::middleware('auth')->group(function () {
+Route::middleware('demo.auth')->group(function () {
     Route::get('/projects', [ProjectController::class, 'index'])
         ->name('projects.index');
 
@@ -47,7 +47,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Fitur pengelolaan proyek untuk klien dan admin
-Route::middleware(['auth', 'role:klien,admin'])->group(function () {
+Route::middleware(['demo.auth', 'role:klien,admin'])->group(function () {
     Route::get('/projects/create', [ProjectController::class, 'create'])
         ->name('projects.create');
 
@@ -76,8 +76,8 @@ Route::middleware(['auth', 'role:klien,admin'])->group(function () {
         ->name('projects.complete');
 });
 
-// Fitur penawaran dan profil developer
-Route::middleware(['auth', 'role:developer'])->group(function () {
+// Fitur penawaran developer
+Route::middleware(['demo.auth', 'role:developer'])->group(function () {
     Route::post('/projects/{project}/bids', [BidController::class, 'store'])
         ->whereNumber('project')
         ->name('bids.store');
@@ -92,11 +92,14 @@ Route::middleware(['auth', 'role:developer'])->group(function () {
 });
 
 // Panel administrasi
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/users', [UserController::class, 'index'])
-        ->name('users.index');
+Route::middleware(['demo.auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
 
-    Route::delete('/users/{user}', [UserController::class, 'destroy'])
-        ->whereNumber('user')
-        ->name('users.destroy');
-});
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])
+            ->whereNumber('user')
+            ->name('users.destroy');
+    });
