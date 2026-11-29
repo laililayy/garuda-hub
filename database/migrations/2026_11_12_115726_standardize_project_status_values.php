@@ -1,7 +1,9 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -15,17 +17,21 @@ return new class extends Migration
             ->whereIn('status', ['closed', 'completed', 'ditutup'])
             ->update(['status' => 'ditutup']);
 
-        DB::statement("
-            ALTER TABLE projects
-            MODIFY status VARCHAR(255) NOT NULL DEFAULT 'terbuka'
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE projects
+                MODIFY status VARCHAR(255) NOT NULL DEFAULT 'terbuka'
+            ");
+        }
     }
 
     public function down(): void
     {
-        DB::statement("
-            ALTER TABLE projects
-            MODIFY status VARCHAR(255) NOT NULL DEFAULT 'open'
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE projects
+                MODIFY status VARCHAR(255) NOT NULL DEFAULT 'open'
+            ");
+        }
     }
 };
