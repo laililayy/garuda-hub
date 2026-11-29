@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Support\DemoStore;
+use App\Http\Controllers\DemoStore;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 

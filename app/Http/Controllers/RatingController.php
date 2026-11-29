@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Rating;
-use App\Support\DemoStore;
+use App\Http\Controllers\DemoStore;
 use Illuminate\Http\Request;
 
 class RatingController extends Controller

@@ -6,7 +6,7 @@ use App\Models\Project;
 use App\Models\User;
 use App\Models\Bid;
 use App\Models\Rating;
-use App\Support\DemoStore;
+use App\Http\Controllers\DemoStore;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Pagination\LengthAwarePaginator;

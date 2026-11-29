@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Bid;
 use App\Models\Project;
-use App\Support\DemoStore;
+use App\Http\Controllers\DemoStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
