@@ -1,5 +1,4 @@
-
-:{$PORT:80} {
+:80 {
     root * /app/public
 
     encode zstd gzip
