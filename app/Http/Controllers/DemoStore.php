@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
@@ -33,7 +33,6 @@ class DemoStore
                     'role' => 'developer',
                 ],
             ],
-
             'projects' => [
                 1 => [
                     'id' => 1,
@@ -49,11 +48,8 @@ class DemoStore
                     'created_at' => now()->toDateTimeString(),
                 ],
             ],
-
             'bids' => [],
-
             'ratings' => [],
-
             'next_project_id' => 2,
             'next_bid_id' => 1,
         ]);
